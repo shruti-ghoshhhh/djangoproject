@@ -86,6 +86,54 @@
                 </div>
             </div>
 
+            <!-- Admin Direct Resolve / Reassign Panel -->
+            {% if user.is_admin_role %}
+            <div class="card bg-base-100 border border-primary/30 shadow-sm rounded-2xl p-6">
+                <h2 class="font-bold text-lg mb-3 flex items-center gap-2">
+                    <i class="bi bi-shield-lock-fill text-primary"></i> Admin Resolution &amp; Routing
+                </h2>
+                <form method="post" class="space-y-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="admin_action" value="update">
+                    <div class="grid sm:grid-cols-3 gap-3">
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Category</span></label>
+                            <select name="category" class="select select-bordered select-sm rounded-xl">
+                                <option value="">-- Keep Current --</option>
+                                {% for cat in admin_categories %}
+                                    <option value="{{ cat.pk }}" {% if complaint.category_id == cat.pk %}selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Assign Officer</span></label>
+                            <select name="officer" class="select select-bordered select-sm rounded-xl">
+                                <option value="">-- Keep Current --</option>
+                                {% for off in admin_officers %}
+                                    <option value="{{ off.pk }}" {% if complaint.assigned_officer_id == off.pk %}selected{% endif %}>{{ off.username }} ({{ off.department.name|default:"No Dept" }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Status</span></label>
+                            <select name="status" class="select select-bordered select-sm rounded-xl">
+                                {% for val, label in statuses %}
+                                    <option value="{{ val }}" {% if complaint.status == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Admin Remark</span></label>
+                        <textarea name="remark" rows="2" class="textarea textarea-bordered textarea-sm rounded-xl w-full" placeholder="Resolution details or routing note..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm rounded-xl">
+                        <i class="bi bi-check2-circle"></i> Update / Resolve Complaint
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
             <!-- Feedback Section -->
             {% if existing_feedback %}
             <div class="card bg-base-100 border border-emerald-500/30 shadow-sm rounded-2xl p-6">

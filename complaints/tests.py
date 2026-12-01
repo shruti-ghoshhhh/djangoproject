@@ -121,3 +121,32 @@ class GrievanceSystemTests(TestCase):
         resp = self.client.get(reverse('dashboard:export_complaints_csv'))
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp['Content-Type'], 'text/csv')
+
+    def test_admin_panel_and_direct_resolve(self):
+        c = Complaint.objects.create(
+            user=self.citizen,
+            title='Broken streetlight',
+            description='Dark street near park',
+            location='Ward 7',
+            status=Complaint.Status.SUBMITTED,
+        )
+        self.client.login(username='test_admin', password='pw123456')
+        for url_name in [
+            'dashboard:admin_dashboard',
+            'dashboard:unclassified_queue',
+            'dashboard:all_complaints',
+            'dashboard:manage_departments',
+        ]:
+            self.assertEqual(self.client.get(reverse(url_name)).status_code, 200)
+
+        resp = self.client.post(reverse('complaints:complaint_detail', args=[c.pk]), {
+            'admin_action': 'update',
+            'category': self.elec_cat.pk,
+            'status': Complaint.Status.RESOLVED,
+            'remark': 'Resolved directly by admin.',
+        })
+        self.assertEqual(resp.status_code, 302)
+        c.refresh_from_db()
+        self.assertEqual(c.status, Complaint.Status.RESOLVED)
+        self.assertEqual(c.category, self.elec_cat)
+        self.assertIsNotNone(c.resolved_at)

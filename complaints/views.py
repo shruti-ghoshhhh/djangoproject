@@ -187,12 +187,58 @@ def complaint_detail(request, pk):
         else:
             feedback_form = FeedbackForm()
 
+    # Allow Admin to directly resolve, update status, or reassign any complaint
+    from django.contrib.auth import get_user_model
+    UserModel = get_user_model()
+    if user.is_admin_role and request.method == 'POST' and request.POST.get('admin_action') == 'update':
+        new_status = request.POST.get('status', complaint.status)
+        remark = request.POST.get('remark', '').strip() or f'Status updated to {new_status} by Admin.'
+        cat_id = request.POST.get('category')
+        officer_id = request.POST.get('officer')
+
+        if cat_id:
+            cat = Category.objects.filter(pk=cat_id).select_related('department').first()
+            if cat:
+                complaint.category = cat
+                complaint.department = cat.department
+                if not complaint.due_at:
+                    complaint.due_at = complaint.created_at + timedelta(hours=cat.sla_hours)
+
+        if officer_id:
+            off = UserModel.objects.filter(pk=officer_id, role=UserModel.Role.OFFICER).first()
+            if off:
+                complaint.assigned_officer = off
+
+        complaint.status = new_status
+        if new_status == Complaint.Status.RESOLVED and not complaint.resolved_at:
+            complaint.resolved_at = timezone.now()
+        complaint.save()
+
+        ComplaintUpdate.objects.create(
+            complaint=complaint,
+            officer=user,
+            status=new_status,
+            remark=remark,
+        )
+        send_complaint_notification(
+            complaint,
+            subject=f"[{complaint.tracking_id}] Status Updated to {new_status}",
+            message=f"Your grievance {complaint.tracking_id} is now {new_status}.\nRemark: {remark}",
+        )
+        messages.success(request, f'{complaint.tracking_id} updated to {new_status}.')
+        return redirect('complaints:complaint_detail', pk=complaint.pk)
+
     updates = complaint.updates.select_related('officer').all()
+    admin_categories = Category.objects.select_related('department').all() if user.is_admin_role else []
+    admin_officers = UserModel.objects.filter(role=UserModel.Role.OFFICER).select_related('department') if user.is_admin_role else []
     return render(request, 'complaints/complaint_detail.html', {
         'complaint': complaint,
         'updates': updates,
         'feedback_form': feedback_form,
         'existing_feedback': existing_feedback,
+        'admin_categories': admin_categories,
+        'admin_officers': admin_officers,
+        'statuses': Complaint.Status.choices,
     })
 
 
