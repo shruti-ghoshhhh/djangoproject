@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Unclassified Queue — CivicPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold">Unclassified Complaints Queue</h1>
+        <p class="text-sm text-base-content/70">Complaints with ML confidence below 50% require manual category assignment.</p>
+    </div>
+
+    {% if complaints %}
+        <div class="space-y-4">
+            {% for c in complaints %}
+            <div class="card bg-base-100 border border-base-300 rounded-2xl p-6 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-2 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-xs px-2 py-1 rounded bg-base-200 font-bold">{{ c.tracking_id }}</span>
+                            <span class="badge badge-warning badge-sm">Confidence: {{ c.confidence_percent }}%</span>
+                            {% include 'partials/priority_badge.html' with priority=c.priority %}
+                        </div>
+                        <h3 class="font-bold text-lg">{{ c.title }}</h3>
+                        <p class="text-sm text-base-content/80">{{ c.description }}</p>
+                        <p class="text-xs text-base-content/60">
+                            <i class="bi bi-geo-alt"></i> {{ c.location }} &bull; Citizen: {{ c.user.username }}
+                        </p>
+                    </div>
+
+                    <form method="post" action="{% url 'dashboard:assign_complaint' c.pk %}" class="bg-base-200 p-4 rounded-xl space-y-2 lg:w-80">
+                        {% csrf_token %}
+                        <select name="category" class="select select-bordered select-sm w-full rounded-lg" required>
+                            <option value="">-- Select Category --</option>
+                            {% for cat in assign_form.fields.category.queryset %}
+                                <option value="{{ cat.pk }}">{{ cat.name }} ({{ cat.department.name }})</option>
+                            {% endfor %}
+                        </select>
+                        <select name="officer" class="select select-bordered select-sm w-full rounded-lg">
+                            <option value="">-- Optional Officer --</option>
+                            {% for off in assign_form.fields.officer.queryset %}
+                                <option value="{{ off.pk }}">{{ off.username }} ({{ off.department.name }})</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="remark" placeholder="Optional routing note..." class="input input-bordered input-sm w-full rounded-lg">
+                        <button type="submit" class="btn btn-primary btn-sm w-full rounded-lg">Assign &amp; Route</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-10 text-center space-y-2">
+            <div class="text-4xl text-emerald-500"><i class="bi bi-check-circle"></i></div>
+            <h3 class="font-bold text-lg">All caught up!</h3>
+            <p class="text-sm text-base-content/70">There are no unclassified complaints waiting for review.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

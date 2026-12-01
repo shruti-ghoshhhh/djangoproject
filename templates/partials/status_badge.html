@@ -1,0 +1,17 @@
+{% if status == 'Resolved' %}
+    <span class="badge bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-medium gap-1">
+        <i class="bi bi-check-circle-fill"></i> Resolved
+    </span>
+{% elif status == 'In Progress' %}
+    <span class="badge bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 font-medium gap-1">
+        <i class="bi bi-arrow-repeat"></i> In Progress
+    </span>
+{% elif status == 'Assigned' %}
+    <span class="badge bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-medium gap-1">
+        <i class="bi bi-person-check-fill"></i> Assigned
+    </span>
+{% else %}
+    <span class="badge bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30 font-medium gap-1">
+        <i class="bi bi-send-fill"></i> Submitted
+    </span>
+{% endif %}

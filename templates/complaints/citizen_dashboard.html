@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Citizen Dashboard — CivicPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">Welcome, {{ user.first_name|default:user.username }}</h1>
+            <p class="text-sm text-base-content/70">Track your submitted grievances or file a new one.</p>
+        </div>
+        <a href="{% url 'complaints:submit_complaint' %}" class="btn btn-primary rounded-xl">
+            <i class="bi bi-plus-circle-fill"></i> Submit New Grievance
+        </a>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-5">
+            <div class="text-xs uppercase font-semibold text-base-content/60">Total Filed</div>
+            <div class="text-3xl font-bold mt-1">{{ stats.total }}</div>
+        </div>
+        <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-5">
+            <div class="text-xs uppercase font-semibold text-amber-600">Pending</div>
+            <div class="text-3xl font-bold mt-1">{{ stats.pending }}</div>
+        </div>
+        <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-5">
+            <div class="text-xs uppercase font-semibold text-emerald-600">Resolved</div>
+            <div class="text-3xl font-bold mt-1">{{ stats.resolved }}</div>
+        </div>
+        <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-5">
+            <div class="text-xs uppercase font-semibold text-rose-600">High Priority Open</div>
+            <div class="text-3xl font-bold mt-1">{{ stats.high_priority }}</div>
+        </div>
+    </div>
+
+    <!-- Recent Complaints -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">Recent Complaints</h2>
+            <a href="{% url 'complaints:my_complaints' %}" class="btn btn-ghost btn-sm text-primary">View All <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        {% if recent_complaints %}
+            <div class="grid md:grid-cols-2 gap-4">
+                {% for complaint in recent_complaints %}
+                    {% url 'complaints:complaint_detail' complaint.pk as d_url %}
+                    {% include 'partials/complaint_card.html' with complaint=complaint detail_url=d_url %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card bg-base-100 border border-base-300 rounded-2xl p-10 text-center space-y-3">
+                <div class="text-4xl text-base-content/30"><i class="bi bi-inbox"></i></div>
+                <h3 class="font-semibold text-lg">No complaints yet</h3>
+                <p class="text-sm text-base-content/60 max-w-md mx-auto">Have a civic issue to report? Submit your first grievance and our ML system will route it automatically.</p>
+                <div>
+                    <a href="{% url 'complaints:submit_complaint' %}" class="btn btn-primary btn-sm rounded-xl">Submit Grievance</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}{{ complaint.tracking_id }} — CivicPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+    <!-- Top Reference Banner -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <span class="font-mono text-base px-3 py-1.5 rounded-xl bg-primary/10 text-primary font-extrabold">{{ complaint.tracking_id }}</span>
+            {% include 'partials/status_badge.html' with status=complaint.status %}
+            {% include 'partials/priority_badge.html' with priority=complaint.priority %}
+            {% if complaint.is_overdue %}
+                <span class="badge badge-error text-white font-semibold gap-1">
+                    <i class="bi bi-exclamation-triangle-fill"></i> SLA Overdue
+                </span>
+            {% endif %}
+        </div>
+        <a href="{% url 'accounts:role_redirect' %}" class="btn btn-ghost btn-sm rounded-xl">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    {% if complaint.possible_duplicate %}
+    <div class="alert alert-warning rounded-2xl shadow-sm">
+        <i class="bi bi-layers-fill"></i>
+        <span>
+            Possible duplicate of
+            <a href="{% url 'complaints:complaint_detail' complaint.possible_duplicate.pk %}" class="link font-bold font-mono">
+                {{ complaint.possible_duplicate.tracking_id }}
+            </a>
+            ({{ complaint.possible_duplicate.title }}).
+        </span>
+    </div>
+    {% endif %}
+
+    <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Main Details -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6 space-y-4">
+                <h1 class="text-2xl font-bold">{{ complaint.title }}</h1>
+                <p class="text-base-content/80 whitespace-pre-line leading-relaxed">{{ complaint.description }}</p>
+
+                {% if complaint.image %}
+                <div class="pt-2">
+                    <img src="{{ complaint.image.url }}" alt="Complaint attachment" class="rounded-xl max-h-80 object-cover border border-base-300">
+                </div>
+                {% endif %}
+
+                <!-- AI Classification Confidence Bar -->
+                <div class="bg-base-200 rounded-xl p-4 space-y-2">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="font-semibold flex items-center gap-1.5">
+                            <i class="bi bi-cpu-fill text-primary"></i>
+                            AI Classification:
+                            {% if complaint.category %}
+                                <span class="badge badge-primary badge-sm">{{ complaint.category.name }}</span>
+                            {% else %}
+                                <span class="badge badge-warning badge-sm">Unclassified (Admin Review)</span>
+                            {% endif %}
+                        </span>
+                        <span class="font-mono font-bold">{{ complaint.confidence_percent }}%</span>
+                    </div>
+                    <progress class="progress {% if complaint.is_unclassified %}progress-warning{% else %}progress-primary{% endif %} w-full" value="{{ complaint.confidence_percent }}" max="100"></progress>
+                    <p class="text-xs text-base-content/60">
+                        Threshold: 50%. {% if complaint.is_unclassified %}Routed to Admin Unclassified Queue.{% else %}Auto-routed to {{ complaint.department.name }}.{% endif %}
+                    </p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3 pt-2 border-t border-base-200 text-sm">
+                    <div><span class="text-base-content/60">Location:</span> <span class="font-medium">{{ complaint.location }}</span></div>
+                    <div><span class="text-base-content/60">Filed On:</span> <span class="font-medium">{{ complaint.created_at|date:"M d, Y H:i" }}</span></div>
+                    <div>
+                        <span class="text-base-content/60">SLA Deadline:</span>
+                        {% if complaint.due_at %}
+                            <span class="font-medium {% if complaint.is_overdue %}text-error font-bold{% endif %}">
+                                {{ complaint.due_at|date:"M d, Y H:i" }}
+                            </span>
+                        {% else %}
+                            <span class="font-medium">-</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <span class="text-base-content/60">Assigned Officer:</span>
+                        <span class="font-medium">{{ complaint.assigned_officer.get_full_name|default:complaint.assigned_officer.username|default:"Pending" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback Section -->
+            {% if existing_feedback %}
+            <div class="card bg-base-100 border border-emerald-500/30 shadow-sm rounded-2xl p-6">
+                <h2 class="font-bold text-lg flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
+                    <i class="bi bi-star-fill"></i> Citizen Feedback ({{ existing_feedback.rating }}/5)
+                </h2>
+                {% if existing_feedback.comment %}
+                <p class="text-sm text-base-content/80 mt-2">{{ existing_feedback.comment }}</p>
+                {% endif %}
+            </div>
+            {% elif feedback_form %}
+            <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6">
+                <h2 class="font-bold text-lg mb-2">Rate Resolution Quality</h2>
+                <form method="post" class="space-y-3">
+                    {% csrf_token %}
+                    <div class="flex flex-wrap gap-3">
+                        {% for radio in feedback_form.rating %}
+                        <label class="label cursor-pointer gap-1.5 bg-base-200 px-3 py-1.5 rounded-lg">
+                            {{ radio.tag }}
+                            <span class="label-text text-sm">{{ radio.choice_label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <textarea name="comment" rows="2" class="textarea textarea-bordered rounded-xl w-full" placeholder="Optional feedback comment..."></textarea>
+                    <button type="submit" class="btn btn-primary btn-sm rounded-xl">Submit Feedback</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Vertical Status Timeline -->
+        <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6 h-fit">
+            <h2 class="font-bold text-lg mb-4"><i class="bi bi-clock-history mr-1"></i> Status Timeline</h2>
+            <div class="space-y-5">
+                {% for item in updates %}
+                <div class="timeline-item relative pl-10">
+                    <div class="timeline-line">
+                        <span class="absolute left-0 top-0.5 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold
+                            {% if item.status == 'Resolved' %}bg-emerald-500 text-white
+                            {% elif item.status == 'In Progress' %}bg-amber-500 text-white
+                            {% elif item.status == 'Assigned' %}bg-indigo-500 text-white
+                            {% else %}bg-sky-500 text-white{% endif %}">
+                            <i class="bi {% if item.status == 'Resolved' %}bi-check-lg{% elif item.status == 'In Progress' %}bi-gear-fill{% elif item.status == 'Assigned' %}bi-person-check{% else %}bi-send{% endif %}"></i>
+                        </span>
+                    </div>
+                    <div class="text-sm font-bold">{{ item.status }}</div>
+                    <div class="text-xs text-base-content/60">{{ item.timestamp|date:"M d, Y H:i" }}</div>
+                    {% if item.remark %}
+                    <p class="text-xs text-base-content/80 mt-1 bg-base-200 p-2 rounded-lg">{{ item.remark }}</p>
+                    {% endif %}
+                    {% if item.officer %}
+                    <div class="text-[11px] text-base-content/50 mt-1">By {{ item.officer.get_full_name|default:item.officer.username }}</div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-sm text-base-content/60">No updates recorded yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% if priority == 'Urgent' %}
+    <span class="badge bg-red-600 text-white border-red-700 font-bold gap-1 animate-pulse">
+        <i class="bi bi-fire"></i> Urgent
+    </span>
+{% elif priority == 'High' %}
+    <span class="badge bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 font-semibold gap-1">
+        <i class="bi bi-exclamation-octagon-fill"></i> High
+    </span>
+{% elif priority == 'Medium' %}
+    <span class="badge bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 font-medium gap-1">
+        <i class="bi bi-exclamation-circle"></i> Medium
+    </span>
+{% else %}
+    <span class="badge badge-ghost font-medium gap-1">
+        <i class="bi bi-dash-circle"></i> Low
+    </span>
+{% endif %}

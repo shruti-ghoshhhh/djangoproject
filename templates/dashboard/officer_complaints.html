@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Officer Queue — CivicPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">{{ user.department.name|default:"Department" }} Queue</h1>
+            <p class="text-sm text-base-content/70">Manage grievances routed to your department.</p>
+        </div>
+        {% if stats.avg_rating %}
+        <div class="badge badge-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 gap-1.5 py-3 px-4 font-semibold">
+            <i class="bi bi-star-fill"></i> Citizen Rating: {{ stats.avg_rating }}/5
+        </div>
+        {% endif %}
+    </div>
+
+    {% if stats %}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card card-hover bg-base-100 border border-base-300 rounded-2xl p-4 shadow-sm flex flex-row items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center"><i class="bi bi-folder2-open"></i></div>
+            <div>
+                <div class="text-xs font-semibold uppercase text-base-content/60">Total</div>
+                <div class="text-2xl font-bold">{{ stats.total }}</div>
+            </div>
+        </div>
+        <div class="card card-hover bg-base-100 border border-base-300 rounded-2xl p-4 shadow-sm flex flex-row items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+                <div class="text-xs font-semibold uppercase text-amber-600">Pending</div>
+                <div class="text-2xl font-bold">{{ stats.pending }}</div>
+            </div>
+        </div>
+        <div class="card card-hover bg-base-100 border border-base-300 rounded-2xl p-4 shadow-sm flex flex-row items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center"><i class="bi bi-check-circle"></i></div>
+            <div>
+                <div class="text-xs font-semibold uppercase text-emerald-600">Resolved</div>
+                <div class="text-2xl font-bold">{{ stats.resolved }}</div>
+            </div>
+        </div>
+        <div class="card card-hover bg-base-100 border border-base-300 rounded-2xl p-4 shadow-sm flex flex-row items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center"><i class="bi bi-clock-fill"></i></div>
+            <div>
+                <div class="text-xs font-semibold uppercase text-rose-600">Overdue SLA</div>
+                <div class="text-2xl font-bold text-rose-600">{{ stats.overdue }}</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="get" class="card bg-base-100 border border-base-300 rounded-2xl p-4 flex flex-wrap gap-3">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search title or location..." class="input input-bordered input-sm rounded-xl flex-1 min-w-44">
+        <select name="status" class="select select-bordered select-sm rounded-xl">
+            <option value="">All Statuses</option>
+            {% for val, label in statuses %}
+                <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <select name="priority" class="select select-bordered select-sm rounded-xl">
+            <option value="">All Priorities</option>
+            {% for val, label in priorities %}
+                <option value="{{ val }}" {% if priority_filter == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm rounded-xl">Filter</button>
+        {% if status_filter or priority_filter or search %}
+            <a href="{% url 'dashboard:officer_complaints' %}" class="btn btn-ghost btn-sm rounded-xl">Reset</a>
+        {% endif %}
+    </form>
+
+    {% if complaints %}
+        <div class="grid md:grid-cols-2 gap-4">
+            {% for complaint in complaints %}
+                {% url 'dashboard:officer_complaint_detail' complaint.pk as d_url %}
+                {% include 'partials/complaint_card.html' with complaint=complaint detail_url=d_url %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-10 text-center space-y-2">
+            <div class="text-4xl text-base-content/30"><i class="bi bi-clipboard-check"></i></div>
+            <p class="font-medium">No complaints found in your department queue.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

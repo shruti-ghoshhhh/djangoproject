@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block title %}Admin Analytics — CivicPulse{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">Admin Analytics Dashboard</h1>
+            <p class="text-sm text-base-content/70">Real-time grievance metrics, SLA compliance, and ML classification performance.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'dashboard:export_complaints_csv' %}" class="btn btn-outline btn-sm rounded-xl">
+                <i class="bi bi-download"></i> Export CSV
+            </a>
+            <a href="{% url 'dashboard:unclassified_queue' %}" class="btn btn-warning btn-sm rounded-xl">
+                <i class="bi bi-inbox-fill"></i> Unclassified ({{ stats.unclassified }})
+            </a>
+            <a href="{% url 'dashboard:manage_departments' %}" class="btn btn-primary btn-sm rounded-xl">
+                <i class="bi bi-building-gear"></i> Manage
+            </a>
+        </div>
+    </div>
+
+    <!-- 5 Stat Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="card card-hover bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between text-base-content/60 text-xs font-semibold uppercase">
+                <span>Total</span><i class="bi bi-journal-text text-primary text-base"></i>
+            </div>
+            <div class="text-3xl font-extrabold mt-2">{{ stats.total }}</div>
+        </div>
+        <div class="card card-hover bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between text-amber-600 text-xs font-semibold uppercase">
+                <span>Pending</span><i class="bi bi-hourglass-split text-base"></i>
+            </div>
+            <div class="text-3xl font-extrabold mt-2">{{ stats.pending }}</div>
+        </div>
+        <div class="card card-hover bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between text-emerald-600 text-xs font-semibold uppercase">
+                <span>Resolved</span><i class="bi bi-check2-circle text-base"></i>
+            </div>
+            <div class="text-3xl font-extrabold mt-2">{{ stats.resolved }}</div>
+        </div>
+        <div class="card card-hover bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between text-warning text-xs font-semibold uppercase">
+                <span>Unclassified</span><i class="bi bi-question-circle text-base"></i>
+            </div>
+            <div class="text-3xl font-extrabold mt-2">{{ stats.unclassified }}</div>
+        </div>
+        <div class="card card-hover bg-base-100 border border-error/40 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between text-rose-600 text-xs font-semibold uppercase">
+                <span>Overdue SLA</span><i class="bi bi-exclamation-triangle-fill text-base"></i>
+            </div>
+            <div class="text-3xl font-extrabold text-rose-600 mt-2">{{ stats.overdue }}</div>
+        </div>
+    </div>
+
+    <!-- 3 Charts -->
+    <div class="grid lg:grid-cols-3 gap-6">
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+            <h2 class="font-bold text-base mb-3">Category Distribution</h2>
+            <div class="h-64 flex items-center justify-center">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+            <h2 class="font-bold text-base mb-3">Complaints Over Time</h2>
+            <div class="h-64">
+                <canvas id="timeChart"></canvas>
+            </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+            <h2 class="font-bold text-base mb-3">Department Workload</h2>
+            <div class="h-64">
+                <canvas id="deptChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ML Model Metrics Banner -->
+    {% if ml_metrics %}
+    <div class="card bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="font-bold text-base flex items-center gap-2"><i class="bi bi-cpu-fill text-primary"></i> Active ML Classifier ({{ ml_metrics.deployed_model }})</h2>
+                <p class="text-xs text-base-content/60">Trained on {{ ml_metrics.dataset_size }} balanced samples (80/20 split, TF-IDF bigrams)</p>
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs">
+                <span class="badge badge-primary badge-outline font-mono py-3">Accuracy: {{ ml_metrics.comparison.LogisticRegression.accuracy }}</span>
+                <span class="badge badge-secondary badge-outline font-mono py-3">F1 Score: {{ ml_metrics.comparison.LogisticRegression.f1 }}</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Complaints -->
+    <div class="card bg-base-100 border border-base-300 rounded-2xl p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="font-bold text-lg">Latest Grievances</h2>
+            <a href="{% url 'dashboard:all_complaints' %}" class="btn btn-ghost btn-sm text-primary">View All &rarr;</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Citizen</th>
+                        <th>Category</th>
+                        <th>Confidence</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in recent_complaints %}
+                    <tr class="hover {% if c.is_overdue %}bg-error/5{% endif %}">
+                        <td class="font-mono font-semibold">
+                            <a href="{% url 'complaints:complaint_detail' c.pk %}" class="link link-primary">{{ c.tracking_id }}</a>
+                        </td>
+                        <td>{{ c.title|truncatechars:42 }}</td>
+                        <td>{{ c.user.username }}</td>
+                        <td>{{ c.category.name|default:"Unclassified" }}</td>
+                        <td class="font-mono">{{ c.confidence_percent }}%</td>
+                        <td>{% include 'partials/priority_badge.html' with priority=c.priority %}</td>
+                        <td>
+                            {% include 'partials/status_badge.html' with status=c.status %}
+                            {% if c.is_overdue %}<span class="badge badge-error badge-xs text-white ml-1">Overdue</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'civicdark';
+const textColor = () => isDark() ? '#cbd5e1' : '#334155';
+const gridColor = () => isDark() ? 'rgba(148,163,184,0.15)' : 'rgba(15,23,42,0.08)';
+
+const catChart = new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ cat_labels_json|safe }},
+        datasets: [{
+            data: {{ cat_values_json|safe }},
+            backgroundColor: ['#1d4ed8','#0d9488','#f59e0b','#6366f1','#e11d48','#ec4899','#0284c7','#8b5cf6','#64748b'],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: textColor(), boxWidth: 12 } } }
+    }
+});
+
+const timeChart = new Chart(document.getElementById('timeChart'), {
+    type: 'line',
+    data: {
+        labels: {{ time_labels_json|safe }},
+        datasets: [{
+            label: 'Complaints',
+            data: {{ time_values_json|safe }},
+            borderColor: '#1d4ed8',
+            backgroundColor: 'rgba(29, 78, 216, 0.15)',
+            fill: true,
+            tension: 0.35
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: textColor() } } },
+        scales: {
+            x: { ticks: { color: textColor() }, grid: { color: gridColor() } },
+            y: { beginAtZero: true, ticks: { precision: 0, color: textColor() }, grid: { color: gridColor() } }
+        }
+    }
+});
+
+const deptChart = new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ dept_labels_json|safe }},
+        datasets: [
+            { label: 'Open', data: {{ dept_open_json|safe }}, backgroundColor: '#f59e0b', borderRadius: 4 },
+            { label: 'Resolved', data: {{ dept_resolved_json|safe }}, backgroundColor: '#10b981', borderRadius: 4 }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: textColor() } } },
+        scales: {
+            x: { stacked: true, ticks: { color: textColor() }, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: textColor() }, grid: { color: gridColor() } }
+        }
+    }
+});
+
+window.addEventListener('themeChanged', () => {
+    [catChart, timeChart, deptChart].forEach(c => {
+        if (c.options.plugins?.legend?.labels) c.options.plugins.legend.labels.color = textColor();
+        if (c.options.scales?.x) { c.options.scales.x.ticks.color = textColor(); c.options.scales.x.grid.color = gridColor(); }
+        if (c.options.scales?.y) { c.options.scales.y.ticks.color = textColor(); c.options.scales.y.grid.color = gridColor(); }
+        c.update();
+    });
+});
+</script>
+{% endblock %}

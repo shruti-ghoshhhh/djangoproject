@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}My Complaints — CivicPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">My Complaints</h1>
+            <p class="text-sm text-base-content/70">All grievances you have submitted and their current statuses.</p>
+        </div>
+        <a href="{% url 'complaints:submit_complaint' %}" class="btn btn-primary btn-sm rounded-xl">
+            <i class="bi bi-plus-circle"></i> New Complaint
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <form method="get" class="card bg-base-100 border border-base-300 rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search title, location, description..." class="input input-bordered input-sm rounded-xl flex-1">
+        <select name="status" class="select select-bordered select-sm rounded-xl">
+            <option value="">All Statuses</option>
+            {% for val, label in statuses %}
+                <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm rounded-xl">Filter</button>
+        {% if status_filter or search %}
+            <a href="{% url 'complaints:my_complaints' %}" class="btn btn-ghost btn-sm rounded-xl">Reset</a>
+        {% endif %}
+    </form>
+
+    {% if complaints %}
+        <div class="grid md:grid-cols-2 gap-4">
+            {% for complaint in complaints %}
+                {% url 'complaints:complaint_detail' complaint.pk as d_url %}
+                {% include 'partials/complaint_card.html' with complaint=complaint detail_url=d_url %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-10 text-center space-y-2">
+            <div class="text-3xl text-base-content/30"><i class="bi bi-search"></i></div>
+            <p class="font-medium">No complaints match your filter.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

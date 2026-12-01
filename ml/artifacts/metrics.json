@@ -1,0 +1,36 @@
+{
+  "dataset_size": 1200,
+  "train_size": 960,
+  "test_size": 240,
+  "classes": [
+    "Education",
+    "Electricity",
+    "Health",
+    "Other",
+    "Police",
+    "Roads",
+    "Sanitation",
+    "Water"
+  ],
+  "comparison": {
+    "LogisticRegression": {
+      "accuracy": 0.9417,
+      "precision": 0.9421,
+      "recall": 0.9417,
+      "f1": 0.9416
+    },
+    "LinearSVC": {
+      "accuracy": 0.9417,
+      "precision": 0.9421,
+      "recall": 0.9417,
+      "f1": 0.9416
+    },
+    "MultinomialNB": {
+      "accuracy": 0.9417,
+      "precision": 0.9421,
+      "recall": 0.9417,
+      "f1": 0.9416
+    }
+  },
+  "deployed_model": "LogisticRegression"
+}

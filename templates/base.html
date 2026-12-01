@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="civiclight">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CivicPulse — Public Grievance System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <script>
+        (function() {
+            const saved = localStorage.getItem('theme') || 'civiclight';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col bg-base-200 text-base-content">
+    {% include 'partials/navbar.html' %}
+
+    {% if messages %}
+    <div id="toast-container" class="toast toast-top toast-end z-50 mt-16 mr-2 max-w-sm">
+        {% for message in messages %}
+        <div role="alert" class="toast-animate alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% elif message.tags == 'warning' %}alert-warning{% else %}alert-info{% endif %} shadow-lg rounded-xl text-sm">
+            <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill{% elif message.tags == 'success' %}bi-check-circle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer footer-center p-6 bg-base-100 text-base-content/70 border-t border-base-300 mt-12">
+        <aside>
+            <p class="font-semibold">CivicPulse — Public Grievance Classification &amp; Resolution System</p>
+            <p class="text-xs">Automated ML routing (TF-IDF + Logistic Regression) &bull; SLA tracking &bull; Role-based workflow</p>
+        </aside>
+    </footer>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const next = current === 'civicdark' ? 'civiclight' : 'civicdark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.className = next === 'civicdark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+            }
+            window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: next } }));
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.className = current === 'civicdark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+            }
+            const toast = document.getElementById('toast-container');
+            if (toast) {
+                setTimeout(() => {
+                    toast.style.transition = 'opacity 0.4s ease';
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 400);
+                }, 4200);
+            }
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

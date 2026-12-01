@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}CivicPulse — Public Grievance Classification &amp; Resolution{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient text-white py-16 lg:py-24 px-4">
+    <div class="max-w-6xl mx-auto text-center space-y-6">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold tracking-wide uppercase">
+            <i class="bi bi-cpu-fill text-teal-300"></i> AI-Powered Civic Grievance Portal
+        </span>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight max-w-4xl mx-auto">
+            Report Civic Issues. <span class="text-teal-300">Routed &amp; Resolved</span> Transparently.
+        </h1>
+        <p class="text-slate-200 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+            Submit a complaint in plain language. Our machine learning model classifies it, sets urgency &amp; SLA deadlines, and assigns it to the right municipal officer.
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+            {% if user.is_authenticated and user.is_citizen %}
+                <a href="{% url 'complaints:submit_complaint' %}" class="btn btn-secondary btn-lg rounded-xl shadow-lg">
+                    <i class="bi bi-plus-circle-fill"></i> File a Complaint
+                </a>
+            {% elif user.is_authenticated %}
+                <a href="{% url 'accounts:role_redirect' %}" class="btn btn-secondary btn-lg rounded-xl shadow-lg">
+                    <i class="bi bi-speedometer2"></i> Go to Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-secondary btn-lg rounded-xl shadow-lg">
+                    <i class="bi bi-pencil-square"></i> File a Complaint
+                </a>
+            {% endif %}
+            <a href="{% url 'complaints:track_lookup' %}" class="btn btn-outline text-white border-white/40 hover:bg-white/15 btn-lg rounded-xl">
+                <i class="bi bi-search"></i> Track Complaint
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Live Stats Strip -->
+<section class="max-w-6xl mx-auto px-4 -mt-10 relative z-10">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card card-hover bg-base-100 border border-base-300 shadow-md rounded-2xl p-5 flex flex-row items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-xl">
+                <i class="bi bi-journal-text"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-extrabold">{{ stats.total }}</div>
+                <div class="text-xs text-base-content/60 font-medium">Complaints Filed</div>
+            </div>
+        </div>
+
+        <div class="card card-hover bg-base-100 border border-base-300 shadow-md rounded-2xl p-5 flex flex-row items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-xl">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-extrabold">{{ stats.resolved }}</div>
+                <div class="text-xs text-base-content/60 font-medium">Resolved Issues</div>
+            </div>
+        </div>
+
+        <div class="card card-hover bg-base-100 border border-base-300 shadow-md rounded-2xl p-5 flex flex-row items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-xl">
+                <i class="bi bi-stopwatch"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-extrabold">{{ stats.avg_resolution_hours }}h</div>
+                <div class="text-xs text-base-content/60 font-medium">Avg Resolution Time</div>
+            </div>
+        </div>
+
+        <div class="card card-hover bg-base-100 border border-base-300 shadow-md rounded-2xl p-5 flex flex-row items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center text-xl">
+                <i class="bi bi-buildings"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-extrabold">{{ stats.departments }}</div>
+                <div class="text-xs text-base-content/60 font-medium">Active Departments</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="max-w-6xl mx-auto px-4 py-16">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+        <h2 class="text-3xl font-bold">How It Works</h2>
+        <p class="text-base-content/70 mt-2">Four transparent steps from citizen report to verified resolution.</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="card card-hover bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-sky-500/15 text-sky-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="bi bi-send-fill"></i>
+            </div>
+            <h3 class="font-bold text-lg">1. Submit</h3>
+            <p class="text-sm text-base-content/70 mt-2">Describe the problem, enter location, and optionally attach a photo.</p>
+        </div>
+
+        <div class="card card-hover bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 text-indigo-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="bi bi-robot"></i>
+            </div>
+            <h3 class="font-bold text-lg">2. Auto-Classified</h3>
+            <p class="text-sm text-base-content/70 mt-2">TF-IDF + Logistic Regression predicts category, priority, and SLA deadline.</p>
+        </div>
+
+        <div class="card card-hover bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="bi bi-person-check-fill"></i>
+            </div>
+            <h3 class="font-bold text-lg">3. Assigned</h3>
+            <p class="text-sm text-base-content/70 mt-2">Automatically routed to the least-loaded officer in the right department.</p>
+        </div>
+
+        <div class="card card-hover bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="bi bi-patch-check-fill"></i>
+            </div>
+            <h3 class="font-bold text-lg">4. Resolved</h3>
+            <p class="text-sm text-base-content/70 mt-2">Track live updates on the timeline and rate the resolution quality.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Public Track Strip -->
+<section class="max-w-3xl mx-auto px-4 pb-12">
+    <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6 md:p-8">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+                <h3 class="text-xl font-bold">Public Complaint Lookup</h3>
+                <p class="text-sm text-base-content/70">No login required. Enter your reference ID (e.g. <code class="font-bold">GRV-00001</code>).</p>
+            </div>
+            <form action="{% url 'complaints:track_lookup' %}" method="get" class="flex w-full md:w-auto gap-2">
+                <input type="text" name="q" placeholder="GRV-00001" class="input input-bordered w-full md:w-44 rounded-xl" required>
+                <button type="submit" class="btn btn-primary rounded-xl">Track</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

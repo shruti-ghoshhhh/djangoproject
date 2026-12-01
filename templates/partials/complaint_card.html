@@ -1,0 +1,41 @@
+<div class="card card-hover bg-base-100 shadow-sm border {% if complaint.is_overdue %}border-error border-l-4{% else %}border-base-300{% endif %} hover:shadow-md rounded-2xl">
+    <div class="card-body p-5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-mono text-xs px-2 py-1 rounded bg-base-200 font-bold">{{ complaint.tracking_id }}</span>
+                {% if complaint.is_unclassified %}
+                    <span class="badge badge-warning badge-outline text-xs">Unclassified</span>
+                {% else %}
+                    <span class="badge badge-outline text-xs">{{ complaint.category.name }}</span>
+                {% endif %}
+                {% if complaint.is_overdue %}
+                    <span class="badge badge-error badge-sm text-white font-semibold gap-1">
+                        <i class="bi bi-clock-fill"></i> Overdue
+                    </span>
+                {% endif %}
+            </div>
+            <div class="flex items-center gap-1.5">
+                {% include 'partials/priority_badge.html' with priority=complaint.priority %}
+                {% include 'partials/status_badge.html' with status=complaint.status %}
+            </div>
+        </div>
+
+        <h3 class="card-title text-base mt-2">
+            <a href="{{ detail_url }}" class="hover:text-primary transition-colors">{{ complaint.title }}</a>
+        </h3>
+        <p class="text-sm text-base-content/70 line-clamp-2">{{ complaint.description }}</p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-base-200 text-xs text-base-content/60">
+            <div class="flex flex-wrap items-center gap-3">
+                <span><i class="bi bi-geo-alt"></i> {{ complaint.location }}</span>
+                <span><i class="bi bi-calendar3"></i> {{ complaint.created_at|date:"M d, Y" }}</span>
+                {% if complaint.confidence %}
+                <span class="font-mono"><i class="bi bi-cpu"></i> {{ complaint.confidence_percent }}%</span>
+                {% endif %}
+            </div>
+            <a href="{{ detail_url }}" class="btn btn-ghost btn-xs text-primary">
+                View Details <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>

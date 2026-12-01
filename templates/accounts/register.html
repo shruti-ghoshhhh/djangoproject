@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Register — CivicPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-10">
+    <div class="card bg-base-100 shadow-md border border-base-300 rounded-2xl">
+        <div class="card-body p-6 sm:p-8">
+            <div class="text-center mb-4">
+                <h1 class="text-2xl font-bold">Create Citizen Account</h1>
+                <p class="text-sm text-base-content/70 mt-1">Register to submit and track public grievances</p>
+            </div>
+
+            <form method="post" class="space-y-3">
+                {% csrf_token %}
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-medium">First Name *</span></label>
+                        <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" class="input input-bordered rounded-xl w-full" required>
+                        {% if form.first_name.errors %}<span class="text-error text-xs mt-1">{{ form.first_name.errors.0 }}</span>{% endif %}
+                    </div>
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-medium">Last Name</span></label>
+                        <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" class="input input-bordered rounded-xl w-full">
+                    </div>
+                </div>
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Username *</span></label>
+                    <input type="text" name="username" value="{{ form.username.value|default:'' }}" class="input input-bordered rounded-xl w-full" required>
+                    {% if form.username.errors %}<span class="text-error text-xs mt-1">{{ form.username.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-medium">Email *</span></label>
+                        <input type="email" name="email" value="{{ form.email.value|default:'' }}" class="input input-bordered rounded-xl w-full" required>
+                        {% if form.email.errors %}<span class="text-error text-xs mt-1">{{ form.email.errors.0 }}</span>{% endif %}
+                    </div>
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-medium">Phone</span></label>
+                        <input type="text" name="phone" value="{{ form.phone.value|default:'' }}" class="input input-bordered rounded-xl w-full">
+                    </div>
+                </div>
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Password *</span></label>
+                    <input type="password" name="password1" class="input input-bordered rounded-xl w-full" required>
+                    {% if form.password1.errors %}<span class="text-error text-xs mt-1">{{ form.password1.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Confirm Password *</span></label>
+                    <input type="password" name="password2" class="input input-bordered rounded-xl w-full" required>
+                    {% if form.password2.errors %}<span class="text-error text-xs mt-1">{{ form.password2.errors.0 }}</span>{% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full rounded-xl mt-3">
+                    <i class="bi bi-person-check-fill"></i> Register
+                </button>
+            </form>
+
+            <p class="text-center text-sm text-base-content/70 mt-4">
+                Already have an account? <a href="{% url 'accounts:login' %}" class="link link-primary font-medium">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

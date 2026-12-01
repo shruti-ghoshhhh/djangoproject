@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Resolve {{ complaint.tracking_id }} — CivicPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <span class="font-mono font-bold px-3 py-1 rounded-lg bg-base-100 border border-base-300">{{ complaint.tracking_id }}</span>
+            {% include 'partials/priority_badge.html' with priority=complaint.priority %}
+            {% include 'partials/status_badge.html' with status=complaint.status %}
+        </div>
+        <a href="{% url 'dashboard:officer_complaints' %}" class="btn btn-ghost btn-sm rounded-xl">
+            <i class="bi bi-arrow-left"></i> Back to Queue
+        </a>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-6">
+            <div class="card bg-base-100 border border-base-300 rounded-2xl p-6 space-y-4">
+                <h1 class="text-2xl font-bold">{{ complaint.title }}</h1>
+                <p class="text-base-content/80 whitespace-pre-line">{{ complaint.description }}</p>
+                {% if complaint.image %}
+                <img src="{{ complaint.image.url }}" alt="Attachment" class="rounded-xl max-h-72 object-cover border border-base-300">
+                {% endif %}
+                <div class="grid sm:grid-cols-2 gap-2 text-sm pt-3 border-t border-base-200">
+                    <div><span class="text-base-content/60">Citizen:</span> {{ complaint.user.get_full_name|default:complaint.user.username }}</div>
+                    <div><span class="text-base-content/60">Phone:</span> {{ complaint.user.phone|default:"N/A" }}</div>
+                    <div><span class="text-base-content/60">Location:</span> {{ complaint.location }}</div>
+                    <div><span class="text-base-content/60">Category:</span> {{ complaint.category.name|default:"Unclassified" }}</div>
+                </div>
+            </div>
+
+            <!-- Officer Update Form -->
+            <div class="card bg-base-100 border border-base-300 rounded-2xl p-6">
+                <h2 class="font-bold text-lg mb-4">Update Status &amp; Add Remark</h2>
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-medium">New Status</span></label>
+                        <select name="status" class="select select-bordered rounded-xl w-full">
+                            {% for val, label in form.fields.status.choices %}
+                                <option value="{{ val }}" {% if form.status.value == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-medium">Official Remark *</span></label>
+                        <textarea name="remark" rows="3" class="textarea textarea-bordered rounded-xl w-full" placeholder="Describe inspection findings or action taken..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary rounded-xl">
+                        <i class="bi bi-check2-circle"></i> Save Update
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-6 h-fit">
+            <h2 class="font-bold text-lg mb-4">Activity Log</h2>
+            <div class="space-y-4">
+                {% for item in updates %}
+                <div class="timeline-item relative pl-9">
+                    <div class="timeline-line">
+                        <span class="absolute left-0 top-0.5 w-7 h-7 rounded-full flex items-center justify-center text-xs bg-primary text-primary-content">
+                            <i class="bi bi-dot"></i>
+                        </span>
+                    </div>
+                    <div class="text-sm font-bold">{{ item.status }}</div>
+                    <div class="text-xs text-base-content/60">{{ item.timestamp|date:"M d, Y H:i" }}</div>
+                    {% if item.remark %}<p class="text-xs bg-base-200 p-2 rounded-lg mt-1">{{ item.remark }}</p>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

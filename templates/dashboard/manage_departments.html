@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Manage Departments &amp; Officers — CivicPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+    <div>
+        <h1 class="text-2xl font-bold">Manage Departments, Categories &amp; Officers</h1>
+        <p class="text-sm text-base-content/70">Configure routing departments, ML categories, and officer accounts.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Add Department -->
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+            <h2 class="font-bold text-lg mb-3">Add Department</h2>
+            <form method="post" class="space-y-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_department">
+                <input type="text" name="name" placeholder="Department Name" class="input input-bordered input-sm w-full rounded-lg" required>
+                <textarea name="description" rows="2" placeholder="Description..." class="textarea textarea-bordered textarea-sm w-full rounded-lg"></textarea>
+                <button type="submit" class="btn btn-primary btn-sm w-full rounded-lg">Create Department</button>
+            </form>
+        </div>
+
+        <!-- Add Category -->
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+            <h2 class="font-bold text-lg mb-3">Add Category</h2>
+            <form method="post" class="space-y-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_category">
+                <input type="text" name="name" placeholder="Category Name" class="input input-bordered input-sm w-full rounded-lg" required>
+                <select name="department" class="select select-bordered select-sm w-full rounded-lg" required>
+                    <option value="">-- Select Department --</option>
+                    {% for d in departments %}
+                        <option value="{{ d.pk }}">{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm w-full rounded-lg">Create Category</button>
+            </form>
+        </div>
+
+        <!-- Add Officer -->
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm">
+            <h2 class="font-bold text-lg mb-3">Create Officer Account</h2>
+            <form method="post" class="space-y-2">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_officer">
+                <input type="text" name="username" placeholder="Username" class="input input-bordered input-sm w-full rounded-lg" required>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" name="first_name" placeholder="First name" class="input input-bordered input-sm w-full rounded-lg">
+                    <input type="text" name="last_name" placeholder="Last name" class="input input-bordered input-sm w-full rounded-lg">
+                </div>
+                <input type="email" name="email" placeholder="Email" class="input input-bordered input-sm w-full rounded-lg">
+                <select name="department" class="select select-bordered select-sm w-full rounded-lg" required>
+                    <option value="">-- Assign Department --</option>
+                    {% for d in departments %}
+                        <option value="{{ d.pk }}">{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="password" name="password" placeholder="Password" class="input input-bordered input-sm w-full rounded-lg" required>
+                <button type="submit" class="btn btn-primary btn-sm w-full rounded-lg">Create Officer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing Departments & Officers -->
+    <div class="grid lg:grid-cols-2 gap-6">
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-6 shadow-sm">
+            <h2 class="font-bold text-lg mb-3">Departments &amp; Categories</h2>
+            <div class="space-y-3">
+                {% for d in departments %}
+                <div class="p-3 rounded-xl bg-base-200">
+                    <div class="font-bold text-sm">{{ d.name }}</div>
+                    <div class="flex flex-wrap gap-1.5 mt-1.5">
+                        {% for cat in d.categories.all %}
+                            <span class="badge badge-outline badge-sm">{{ cat.name }}</span>
+                        {% empty %}
+                            <span class="text-xs text-base-content/50">No categories</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card bg-base-100 border border-base-300 rounded-2xl p-6 shadow-sm">
+            <h2 class="font-bold text-lg mb-3">Department Officers</h2>
+            <div class="overflow-x-auto">
+                <table class="table table-sm">
+                    <thead><tr><th>Username</th><th>Name</th><th>Department</th></tr></thead>
+                    <tbody>
+                        {% for off in officers %}
+                        <tr>
+                            <td class="font-mono">{{ off.username }}</td>
+                            <td>{{ off.get_full_name|default:"-" }}</td>
+                            <td>{{ off.department.name|default:"Unassigned" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

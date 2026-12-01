@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Submit Grievance — CivicPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+    <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl">
+        <div class="card-body p-6 sm:p-8">
+            <div class="mb-4">
+                <h1 class="text-2xl font-bold">Submit a Public Grievance</h1>
+                <p class="text-sm text-base-content/70 mt-1">
+                    Our ML classifier automatically identifies the category, sets priority, and routes your complaint to the right department.
+                </p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="space-y-4">
+                {% csrf_token %}
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Complaint Title *</span></label>
+                    <input type="text" name="title" value="{{ form.title.value|default:'' }}" class="input input-bordered rounded-xl w-full" placeholder="e.g., Burst water pipe flooding Main Street" required>
+                    {% if form.title.errors %}<span class="text-error text-xs mt-1">{{ form.title.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Detailed Description *</span></label>
+                    <textarea name="description" rows="4" class="textarea textarea-bordered rounded-xl w-full" placeholder="Describe the issue, duration, and any safety hazards..." required>{{ form.description.value|default:'' }}</textarea>
+                    {% if form.description.errors %}<span class="text-error text-xs mt-1">{{ form.description.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Location / Address *</span></label>
+                    <input type="text" name="location" value="{{ form.location.value|default:'' }}" class="input input-bordered rounded-xl w-full" placeholder="Street, Ward, or Landmark" required>
+                    {% if form.location.errors %}<span class="text-error text-xs mt-1">{{ form.location.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Supporting Photo (Optional)</span></label>
+                    <input type="file" name="image" accept="image/*" class="file-input file-input-bordered rounded-xl w-full">
+                    {% if form.image.errors %}<span class="text-error text-xs mt-1">{{ form.image.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="alert alert-info rounded-xl text-xs">
+                    <i class="bi bi-cpu-fill"></i>
+                    <span>No manual category selection needed — AI predicts the department on submission. Low-confidence items go to Admin review.</span>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <a href="{% url 'complaints:citizen_dashboard' %}" class="btn btn-ghost rounded-xl">Cancel</a>
+                    <button type="submit" class="btn btn-primary rounded-xl">
+                        <i class="bi bi-send-fill"></i> Submit Grievance
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Track Complaint — CivicPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10 space-y-6">
+    <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6">
+        <h1 class="text-2xl font-bold mb-2">Track Complaint Status</h1>
+        <p class="text-sm text-base-content/70 mb-4">Enter your numeric ID or tracking code (e.g., <code>1</code> or <code>GRV-00001</code>).</p>
+        <form method="get" class="flex gap-2">
+            <input type="text" name="q" value="{{ query }}" placeholder="e.g. GRV-00001" class="input input-bordered rounded-xl flex-1" required>
+            <button type="submit" class="btn btn-primary rounded-xl"><i class="bi bi-search"></i> Search</button>
+        </form>
+    </div>
+
+    {% if not_found %}
+    <div class="alert alert-warning rounded-2xl">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span>No complaint found matching "<strong>{{ query }}</strong>". Please check your complaint ID.</span>
+    </div>
+    {% elif complaint %}
+    <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="font-mono font-bold px-2.5 py-1 rounded bg-base-200">{{ complaint.tracking_id }}</span>
+                <span class="badge badge-outline">{{ complaint.category.name|default:"Unclassified" }}</span>
+            </div>
+            <div class="flex gap-1.5">
+                {% include 'partials/priority_badge.html' with priority=complaint.priority %}
+                {% include 'partials/status_badge.html' with status=complaint.status %}
+            </div>
+        </div>
+
+        <div>
+            <h2 class="text-xl font-bold">{{ complaint.title }}</h2>
+            <p class="text-xs text-base-content/60 mt-1">
+                <i class="bi bi-geo-alt"></i> {{ complaint.location }} &bull; Department: {{ complaint.department.name|default:"Pending Admin Routing" }}
+            </p>
+        </div>
+
+        <div class="divider my-1"></div>
+
+        <div class="space-y-4">
+            <h3 class="font-bold text-sm uppercase text-base-content/60">Progress Timeline</h3>
+            {% for item in updates %}
+            <div class="timeline-item relative pl-10">
+                <div class="timeline-line">
+                    <span class="absolute left-0 top-0.5 w-7 h-7 rounded-full flex items-center justify-center text-xs bg-primary text-primary-content">
+                        <i class="bi bi-check2"></i>
+                    </span>
+                </div>
+                <div class="text-sm font-semibold">{{ item.status }}</div>
+                <div class="text-xs text-base-content/60">{{ item.timestamp|date:"M d, Y H:i" }}</div>
+                {% if item.remark %}<p class="text-xs text-base-content/80 mt-1">{{ item.remark }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
